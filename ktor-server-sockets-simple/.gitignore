@@ -1,0 +1,59 @@
+# Gradle
+.gradle/
+build/
+!**/src/main/build/
+!**/src/test/build/
+
+# Gradle wrapper (optional - remove if you want to commit wrapper)
+# gradle/wrapper/
+
+# IntelliJ IDEA
+.idea/
+*.iws
+*.iml
+*.ipr
+
+# Kotlin
+.kotlin/
+
+# VS Code
+.vscode/
+
+# Eclipse
+*.classpath
+*.project
+*.settings/
+
+# NetBeans
+nbproject/
+
+# Generated files
+bin/
+out/
+dist/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+
+# Local configuration
+local.properties
+*.local
+
+# Coverage
+*.gc*
+coverage/
+jacoco/
+
+# Dependency locks (optional - remove if you want deterministic builds)
+# gradle/verification-metadata.xml
+
+# Ktor
+ktor-server-sockets-simple/
