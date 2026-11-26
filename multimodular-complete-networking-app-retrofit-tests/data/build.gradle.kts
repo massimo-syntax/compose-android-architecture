@@ -3,6 +3,8 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.kotlin.ksp)
     alias(libs.plugins.hilt.android)
+    // junit 5
+    alias(libs.plugins.android.junit5)
 }
 
 android {
@@ -23,17 +25,26 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // kotest:
+    // class EmailRepositoryImplTest : -FunSpec()- {
+    // -test-("getEmailDetails should return mapped data on success") {
+    // result -shouldBe- NetworkResult.Success(emptyList())
+    testOptions {
+        unitTests.all {
+            it.useJUnitPlatform()
+        }
+    }
 }
 
 dependencies {
     implementation(libs.androidx.core.ktx)
 
     testImplementation(libs.junit)
-    testImplementation(libs.mockk)
-    testImplementation(libs.mockwebserver)
-    testImplementation(libs.kotlinx.coroutines.test)
-    androidTestImplementation(libs.androidx.espresso.core)
-    androidTestImplementation(libs.androidx.junit)
+//    testImplementation(libs.mockk)
+//    testImplementation(libs.mockwebserver)
+//    testImplementation(libs.kotlinx.coroutines.test)
+//    androidTestImplementation(libs.androidx.espresso.core)
+//    androidTestImplementation(libs.androidx.junit)
 
     // retrofit 3
     implementation(libs.retrofit)
@@ -47,6 +58,9 @@ dependencies {
     // modules
     implementation(project(":core"))
     implementation(project(":domain"))
+
+    // test bundle
+    testImplementation(libs.bundles.unittest)
 }
 
 

@@ -7,7 +7,8 @@ import com.example.domain.model.emaillist.EmailListItem
 import javax.inject.Inject
 
 class EmailListMapper @Inject constructor() :
-    ResultMapper<List<EmailListItemDto>, List<EmailListItem>>
+    // ResultMapper ->     fun map(input: T): R
+    ResultMapper< List<EmailListItemDto>, List<EmailListItem> >
 {
     override fun map(input: List<EmailListItemDto>): List<EmailListItem> =
         input.filter {
