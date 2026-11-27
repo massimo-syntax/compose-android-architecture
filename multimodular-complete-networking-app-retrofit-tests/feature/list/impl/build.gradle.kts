@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.ksp)
     alias(libs.plugins.hilt.android)
+    alias(libs.plugins.android.junit5)
 }
 
 android {
@@ -26,6 +27,12 @@ android {
     buildFeatures {
         compose = true
     }
+
+    testOptions {
+        unitTests.all {
+            it.useJUnitPlatform()
+        }
+    }
 }
 
 dependencies {
@@ -48,7 +55,13 @@ dependencies {
     ksp(libs.hilt.android.compiler)
     implementation(libs.hilt.viewModel)
 
-    testImplementation(libs.junit)
+
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.turbine)
+
+    testImplementation(libs.bundles.unittest)
+
 }
