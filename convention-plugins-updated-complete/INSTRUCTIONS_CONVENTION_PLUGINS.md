@@ -837,3 +837,116 @@ plugins {
 ```
 
 All Dagger Hilt dependencies and KSP annotation processor configurations are now automatically managed by the convention plugin.
+
+
+
+## Android Room Convention Plugin
+
+Add `AndroidRoomConventionPlugin` to the `build-logic`. Match existing package names, plugin ID prefixes, and KSP setup. Use the `androidx.room` Gradle plugin to configure KSP schema arguments and Gradle build caching through `RoomExtension`.
+
+### 1. Update `gradle/libs.versions.toml`
+
+Add or update the Room version and aliases:
+
+```toml
+[versions]
+ksp = "2.3.11" # version matching your Kotlin version (if not already defined)
+room = "2.8.5" # search the last version
+
+[libraries]
+# KSP Gradle plugin (if not already defined for Hilt/KSP setup)
+ksp-gradlePlugin = { group = "com.google.devtools.ksp", name = "com.google.devtools.ksp.gradle.plugin", version.ref = "ksp" }
+
+room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
+room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
+room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
+room-gradlePlugin = { group = "androidx.room", name = "room-gradle-plugin", version.ref = "room" }
+
+[plugins]
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+room = { id = "androidx.room", version.ref = "room" }
+my-android-room = { id = "my.android.room", version = "unspecified" }
+```
+
+Match the convention alias and ID to the repository's naming conventions.
+
+If the root `build.gradle.kts` declares plugins, add the Room plugin with `apply false`:
+
+```kotlin
+plugins {
+    alias(libs.plugins.room) apply false
+}
+```
+
+### 2. Update `build-logic/build.gradle.kts`
+
+Add Room (and KSP if not already present) as `compileOnly` dependencies so their classes and plugin IDs can be referenced inside convention plugins:
+
+```kotlin
+dependencies {
+    compileOnly(libs.room.gradlePlugin)
+    compileOnly(libs.ksp.gradlePlugin) // If KSP dependency is not already in build-logic (e.g. from Hilt setup)
+}
+```
+
+Register the convention plugin, matching the repository's existing registration style and alias:
+
+```kotlin
+gradlePlugin {
+    plugins {
+        register("androidRoom") {
+            id = libs.plugins.my.android.room.get().pluginId
+            implementationClass = "AndroidRoomConventionPlugin"
+        }
+    }
+}
+```
+
+### 3. Create `AndroidRoomConventionPlugin.kt` in `build-logic`
+
+Use the repository's existing package name and source layout.
+
+```kotlin
+import androidx.room.gradle.RoomExtension
+import org.gradle.api.Plugin
+import org.gradle.api.Project
+import org.gradle.api.artifacts.VersionCatalogsExtension
+import org.gradle.kotlin.dsl.configure
+import org.gradle.kotlin.dsl.dependencies
+import org.gradle.kotlin.dsl.getByType
+
+class AndroidRoomConventionPlugin : Plugin<Project> {
+    override fun apply(target: Project) = with(target) {
+        val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
+        pluginManager.apply("androidx.room")
+        pluginManager.apply("com.google.devtools.ksp")
+
+        extensions.configure<RoomExtension> {
+            schemaDirectory("$projectDir/schemas")
+        }
+
+        dependencies {
+            add("implementation", libs.findLibrary("room-runtime").get())
+            add("implementation", libs.findLibrary("room-ktx").get())
+            add("ksp", libs.findLibrary("room-compiler").get())
+        }
+    }
+}
+```
+
+### 4. Apply the plugin in a target module
+
+Add the Room convention alias alongside the module's existing Android convention plugin:
+
+```kotlin
+plugins {
+    alias(libs.plugins.my.android.library)
+    alias(libs.plugins.my.android.room)
+}
+```
+
+Adapt aliases to the names configured in this repository.
+
+### 5. Verify
+
+Run `./gradlew help` to confirm `build-logic` compiles and the plugin resolves. If practical, also build a database module.

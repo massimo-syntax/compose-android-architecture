@@ -1,7 +1,10 @@
 package com.example.domain.repository
 
 import com.example.domain.model.Item
+import kotlinx.coroutines.flow.Flow
 
 interface ItemRepository {
-    suspend fun getItems(): List<Item>
+    fun getItems(): Flow<List<Item>>
+    suspend fun insertItem(item: Item)
+    suspend fun deleteItem(item: Item)
 }

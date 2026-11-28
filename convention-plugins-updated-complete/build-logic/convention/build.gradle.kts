@@ -23,6 +23,7 @@ dependencies {
     compileOnly(libs.compose.gradlePlugin)
     // Add any other needed external plugin like: KSP, Hilt, etc.
     compileOnly(libs.ksp.gradlePlugin)
+    compileOnly(libs.room.gradlePlugin)
 
     // To allow getting version catalog references in convention plugins
     implementation(files(libs.javaClass.superclass.protectionDomain.codeSource.location))
@@ -55,6 +56,10 @@ gradlePlugin {
         register("hilt") {
             id = libs.plugins.hilt.get().pluginId
             implementationClass = "conventionPlugins.HiltConventionPlugin"
+        }
+        register("androidRoom") {
+            id = libs.plugins.convention.room.get().pluginId
+            implementationClass = "conventionPlugins.RoomConventionPlugin"
         }
     }
 }

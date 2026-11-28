@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.library)
     alias(libs.plugins.hilt)
+    alias(libs.plugins.convention.room)
 }
 
 android {
